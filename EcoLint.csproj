@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    
+    <PackageId>EcoLint</PackageId>
+    <Version>1.0.0-beta</Version>
+    <Authors>quincsh</Authors>
+    <Company>DotNet Studios</Company>
+    <Description>Green Software static analysis tool to detect carbon leaks in .NET code.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/quincsh/EcoLint</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/quincsh/EcoLint</RepositoryUrl>
+  </PropertyGroup>
+
+</Project>

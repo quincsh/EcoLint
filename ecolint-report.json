@@ -1,0 +1,66 @@
+[
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO001",
+    "message": "Nested loop detected.",
+    "suggestion": "Optimize the algorithm to linear time O(N) using HashSets or Dictionaries to reduce prolonged CPU TDP load.",
+    "lineNumber": 20,
+    "severity": "High"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO002",
+    "message": "String concatenation detected inside a loop.",
+    "suggestion": "Switch to \u0027StringBuilder\u0027 for loop-based string manipulations to nullify unnecessary GC energy draw.",
+    "lineNumber": 24,
+    "severity": "Medium"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO004",
+    "message": "LINQ .Count() was used for collection existence check.",
+    "suggestion": "Use \u0027.Any()\u0027 instead of \u0027.Count()\u0027 to check for the presence of elements. .Any() stops as soon as it finds the first element, saving CPU cycles by avoiding enumerating the entire collection.",
+    "lineNumber": 32,
+    "severity": "Medium"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO005",
+    "message": "Direct HttpClient instantiation detected (Risk of socket exhaustion).",
+    "suggestion": "Avoid creating \u0027new HttpClient()\u0027 instances directly inside loops or within \u0027using\u0027 blocks. This practice leads to socket exhaustion as sockets remain in TIME_WAIT status. Use \u0027IHttpClientFactory\u0027 or a singleton HttpClient instance to preserve server resources.",
+    "lineNumber": 41,
+    "severity": "High"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO003",
+    "message": "Synchronous block (.Result or .Wait()) detected.",
+    "suggestion": "Refactor to use proper asynchronous \u0027await\u0027 syntax to free up the thread pool and preserve grid energy.",
+    "lineNumber": 44,
+    "severity": "High"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO001",
+    "message": "Nested loop detected.",
+    "suggestion": "Optimize the algorithm to linear time O(N) using HashSets or Dictionaries to reduce prolonged CPU TDP load.",
+    "lineNumber": 52,
+    "severity": "High"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO006",
+    "message": "Foreach loop over a standard collection detected.",
+    "suggestion": "Consider processing data as \u0027Span\u003CT\u003E\u0027 or \u0027ReadOnlySpan\u003CT\u003E\u0027 to zero out memory allocations in high-frequency or large collection loops. This completely eliminates Garbage Collector overhead.",
+    "lineNumber": 52,
+    "severity": "Medium"
+  },
+  {
+    "filePath": "c:\\Users\\abdul\\OneDrive\\Masa\u00FCst\u00FC\\EcoLint\\TestCode.cs",
+    "ruleId": "ECO003",
+    "message": "Synchronous block (.Result or .Wait()) detected.",
+    "suggestion": "Refactor to use proper asynchronous \u0027await\u0027 syntax to free up the thread pool and preserve grid energy.",
+    "lineNumber": 62,
+    "severity": "High"
+  }
+]
