@@ -12,7 +12,7 @@ class Program
     static void Main(string[] args)
     {
         Console.WriteLine("========================================");
-        Console.WriteLine("  EcoLint v1.0.0-Beta - Carbon Leaks    ");
+        Console.WriteLine("   EcoLint v1.0.0-Beta — Carbon Leak Scan   ");
         Console.WriteLine("========================================");
         Console.WriteLine();
 
@@ -38,21 +38,21 @@ class Program
 
             foreach (var issue in issues)
             {
-                var severityColor = issue.Severity.Equals("High", StringComparison.OrdinalIgnoreCase) 
-                    ? ConsoleColor.Red 
+                var severityColor = issue.Severity.Equals("High", StringComparison.OrdinalIgnoreCase)
+                    ? ConsoleColor.Red
                     : ConsoleColor.DarkYellow;
 
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write($"{issue.FilePath}");
                 Console.ForegroundColor = ConsoleColor.Gray;
                 Console.Write($" (Line {issue.LineNumber}) ");
-                
+
                 Console.ForegroundColor = severityColor;
                 Console.Write($"[{issue.RuleId} - {issue.Severity}]");
                 Console.ResetColor();
-                
+
                 Console.WriteLine();
-                
+
                 Console.ForegroundColor = ConsoleColor.DarkGray;
                 Console.WriteLine($"  Issue:      {issue.Message}");
                 Console.ForegroundColor = ConsoleColor.Green;
@@ -64,28 +64,49 @@ class Program
             Console.WriteLine($"Total issues found: {issues.Count}");
         }
 
-        // Export to JSON
+        Console.WriteLine();
+
+        // ── Export JSON report (backward-compatible flat array) ──────────────
         try
         {
-            var exportPath = Path.Combine(Directory.GetCurrentDirectory(), "ecolint-report.json");
-            var options = new JsonSerializerOptions 
-            { 
-                WriteIndented = true,
+            var jsonPath = Path.Combine(Directory.GetCurrentDirectory(), "ecolint-report.json");
+            var jsonOptions = new JsonSerializerOptions
+            {
+                WriteIndented        = true,
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             };
-            var jsonString = JsonSerializer.Serialize(issues, options);
-            File.WriteAllText(exportPath, jsonString);
-            
-            Console.WriteLine();
+            File.WriteAllText(jsonPath, JsonSerializer.Serialize(issues, jsonOptions));
+
             Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine($"Report exported to: {exportPath}");
+            Console.WriteLine($"JSON  report → {jsonPath}");
             Console.ResetColor();
         }
         catch (Exception ex)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"Failed to export report: {ex.Message}");
+            Console.WriteLine($"Failed to export JSON report: {ex.Message}");
             Console.ResetColor();
         }
+
+        // ── Export HTML sustainability dashboard (always-on) ─────────────────
+        try
+        {
+            var htmlPath = HtmlReportGenerator.Generate(issues, targetDirectory);
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"HTML  report → {htmlPath}");
+            Console.ResetColor();
+        }
+        catch (Exception ex)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"Failed to export HTML dashboard: {ex.Message}");
+            Console.ResetColor();
+        }
+
+        Console.WriteLine();
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine("Open ecolint-report.html in a browser to view the Sustainability Dashboard.");
+        Console.ResetColor();
     }
 }

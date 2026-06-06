@@ -20,7 +20,11 @@ public class LintEngine
             new ThreadBlockRule(),
             new LinqCountRule(),          // ECO004
             new HttpClientLeakRule(),     // ECO005
-            new SpanOptimizationRule()    // ECO006
+            new SpanOptimizationRule(),    // ECO006
+            new LargeStructRule(),         // ECO007
+            new CancellationTokenRule(),   // ECO008
+            new FinalizerRule(),           // ECO009
+            new LargeObjectAllocationRule()// ECO010
         };
     }
 
@@ -36,14 +40,16 @@ public class LintEngine
 
         var sourceFiles = Directory.GetFiles(directoryPath, "*.cs", SearchOption.AllDirectories);
 
-        foreach (var file in sourceFiles)
+       foreach (var file in sourceFiles)
         {
-            var lowerPath = file.ToLower();
-            var sep = Path.DirectorySeparatorChar;
-            if (lowerPath.Contains($"{sep}rules{sep}") || 
-                lowerPath.Contains($"{sep}engine{sep}") || 
-                lowerPath.Contains($"{sep}bin{sep}") || 
-                lowerPath.Contains($"{sep}obj{sep}"))
+
+            var pathParts = file.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries)
+                                .Select(p => p.ToLower())
+                                .ToList();
+            if (pathParts.Contains("rules") || 
+                pathParts.Contains("engine") || 
+                pathParts.Contains("bin") || 
+                pathParts.Contains("obj"))
             {
                 continue;
             }

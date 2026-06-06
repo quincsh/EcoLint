@@ -1,141 +1,241 @@
 <div align="center">
-
-# 🌿 EcoLint 
-**The Green Architecture Static Analyzer for .NET**
-
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](#)
-[![NuGet Version](https://img.shields.io/badge/nuget-v1.0.0--beta-blue)](#)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![.NET Compatibility](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4)](#)
-[![DotNet Studios](https://img.shields.io/badge/DotNet%20Studios-Certified-success)](#)
-
+  <img src="ecoicon.png" alt="EcoLint Logo" width="200" />
+  <h1>EcoLint</h1>
+  <p><em>Professional Static Code Analysis for Green Computing in .NET</em></p>
 </div>
 
----
+## The 'Eco-Computing' Manifesto
 
-## 🌍 The Eco-Computing Thesis (Why EcoLint?)
+Software inefficiency is an invisible environmental crisis. Every redundant CPU cycle, every unnecessary memory allocation, and every blocked thread consumes electrical power. At planetary scale, these inefficiencies compound into significant, measurable carbon emissions. **EcoLint** is engineered to detect these architectural "Carbon Leaks" in .NET applications, shifting sustainable development from an afterthought to an automated, measurable standard.
 
-In the era of hyper-scale cloud computing, software efficiency is no longer just a performance metric—it is a critical environmental imperative. EcoLint is a specialized static code analyzer designed to detect **"Carbon Leaks"** in C# source code. These leaks are architectural anti-patterns that induce sustained Thermal Design Power (TDP) draw, memory-driven energy waves, and cloud infrastructure waste.
+We use specific physics-based heuristics to calculate and mitigate carbon waste:
+- **Algorithmic Carbon Impact ($C_{algo}$)**: Nested loops and sub-optimal time complexities ($O(N^2)$) exponentially increase TDP (Thermal Design Power) load over execution time.
+- **Garbage Collection Energy ($E_{GC}$)**: Redundant memory allocations trigger Full Gen 2 GC pauses. Each collection cycle forces the CPU into a high-power state to traverse object graphs.
+- **Socket and Thread Leakage ($S_{leak}$)**: Synchronous blocking (`.Wait()`, `.Result`) and direct `HttpClient` instantiation lead to thread starvation and TIME_WAIT socket exhaustion, wasting server capacity and requiring more horizontal scaling.
 
-A minor runtime overhead—such as a redundant context switch, an unnecessary Garbage Collection (GC) sweep, or thread pool starvation—might seem negligible on a single developer's machine. However, when scaled across thousands of cloud containers or microservices in modern datacenters, these micro-inefficiencies compound into megawatts of wasted energy. EcoLint empowers developers to shift left on sustainability, neutralizing carbon-heavy code patterns before they ever reach the power grid.
+## Comprehensive Rules Catalog
 
----
+| Rule ID | Name | Technical Anti-Pattern | Carbon Impact | Mitigation |
+|---------|------|------------------------|---------------|------------|
+| **ECO001** | Nested Loop Complexity | Nested `for`/`foreach`/`while` loops. | Increases $C_{algo}$ exponentially. Causes prolonged CPU TDP load. | Optimize to $O(N)$ using `HashSet` or `Dictionary`. |
+| **ECO002** | Loop String Concatenation | Using `+` or `+=` inside loops for strings. | Causes high $E_{GC}$ via repeated allocations. | Switch to `StringBuilder` to nullify GC energy draw. |
+| **ECO003** | Synchronous Task Blocking | `.Result` or `.Wait()` on asynchronous tasks. | Increases $S_{leak}$. Wastes thread pool and grid energy. | Refactor to use proper `await` syntax. |
+| **ECO004** | Unnecessary LINQ Count | `.Count() > 0` for collection check. | Wastes CPU cycles by enumerating entire collections. | Use `.Any()` to halt execution immediately. |
+| **ECO005** | HttpClient Leak | Direct `new HttpClient()` instantiation. | High $S_{leak}$ due to socket exhaustion (TIME_WAIT). | Use `IHttpClientFactory` or a singleton. |
+| **ECO006** | Missing Span Optimization | `foreach` over standard collections in high frequency. | High memory allocation resulting in $E_{GC}$ spikes. | Use `Span<T>` or `ReadOnlySpan<T>` to zero out allocations. |
+| **ECO007** | Large Struct by Value | Passing structs without `in` or `ref` modifier. | Redundant memory copying energy across execution scopes. | Use the `in` modifier for large read-only structs. |
+| **ECO008** | Missing CancellationToken | Long-running async loops missing cancellation check. | "Ghost" cloud computations continuing after cancellation. | Monitor `CancellationToken` in async loops. |
+| **ECO009** | Class Destructor Usage | Custom finalizer (`~Class()`) implementation. | Delays object promotion to Gen 1/2, forcing longer grid residency power. | Avoid finalizers entirely; implement `IDisposable`. |
+| **ECO010** | LOH Exhaustion Risk | Direct heavy array allocation (`new byte[10000]`). | Potential Large Object Heap (LOH) shock and destructive Full GC. | Utilize `ArrayPool<T>.Shared` to rent/return buffers. |
 
-## 🧮 Advanced Green Mathematics & Theoretical Ispaat
+## Code Examples: Anti-Pattern vs. Eco-Friendly
 
-EcoLint evaluates architectural waste using rigorous engineering abstractions. Here are the formal models driving our analysis:
+### ECO001: Nested Loop Complexity
+**Anti-Pattern:**
+```csharp
+// O(N^2) complexity causes prolonged CPU load
+foreach (var user in users) {
+    foreach (var order in orders) {
+        if (user.Id == order.UserId) { /* ... */ }
+    }
+}
+```
+**Eco-Friendly:**
+```csharp
+// O(N) complexity using a Dictionary
+var userDict = users.ToDictionary(u => u.Id);
+foreach (var order in orders) {
+    if (userDict.TryGetValue(order.UserId, out var user)) { /* ... */ }
+}
+```
 
-### Algorithmic Carbon Penalty ($C_{algo}$)
+### ECO002: Loop String Concatenation
+**Anti-Pattern:**
+```csharp
+string result = "";
+for(int i = 0; i < 100; i++) {
+    result += "data"; // Allocates new string each time
+}
+```
+**Eco-Friendly:**
+```csharp
+var sb = new StringBuilder();
+for(int i = 0; i < 100; i++) {
+    sb.Append("data");
+}
+var result = sb.ToString();
+```
 
-An $O(N^2)$ nested loop (Rule **ECO001**) escalates CPU core cycles exponentially compared to optimized $O(N)$ lookups. The thermal dissipation ($TDP_{watts}$) over execution time ($t$) can be modeled as:
+### ECO003: Synchronous Task Blocking
+**Anti-Pattern:**
+```csharp
+// Blocks thread, risks thread pool starvation
+var data = FetchDataAsync().Result; 
+```
+**Eco-Friendly:**
+```csharp
+var data = await FetchDataAsync();
+```
 
-$$ C_{algo} = \int_{0}^{t} \left( P_{base} + \alpha \cdot N^2 \cdot TDP_{watts} \right) dt $$
+### ECO004: Unnecessary LINQ Count
+**Anti-Pattern:**
+```csharp
+// Iterates entire sequence to find count
+if (users.Count() > 0) { /* ... */ } 
+```
+**Eco-Friendly:**
+```csharp
+// Returns true as soon as one element is found
+if (users.Any()) { /* ... */ }
+```
 
-Where $\alpha$ represents the instruction set overhead factor. By refactoring to HashSets ($O(N)$), the penalty flattens out, drastically reducing the area under the power curve.
+### ECO005: HttpClient Leak
+**Anti-Pattern:**
+```csharp
+// Leaves sockets in TIME_WAIT state
+using (var client = new HttpClient()) {
+    var response = await client.GetAsync(url);
+}
+```
+**Eco-Friendly:**
+```csharp
+// Reuses sockets
+var client = _httpClientFactory.CreateClient();
+var response = await client.GetAsync(url);
+```
 
-### Memory-Induced Gradients ($E_{GC}$)
+### ECO006: Missing Span Optimization
+**Anti-Pattern:**
+```csharp
+foreach (var item in dataArray) { /* ... */ }
+```
+**Eco-Friendly:**
+```csharp
+// Avoids heap tracking
+ReadOnlySpan<int> span = dataArray.AsSpan();
+foreach (var item in span) { /* ... */ }
+```
 
-Loop-based string concatenations (Rule **ECO002**) force frequent Ephemeral Garbage Collection (Gen 0/1) spikes. Allocating short-lived objects generates an energy tax ($P_{GC}$) that is directly proportional to the allocation rate ($R_{alloc}$):
+### ECO007: Large Struct by Value
+**Anti-Pattern:**
+```csharp
+// Copies full struct memory on invocation
+public void Process(LargeStruct data) { /* ... */ }
+```
+**Eco-Friendly:**
+```csharp
+// Passes by read-only reference
+public void Process(in LargeStruct data) { /* ... */ }
+```
 
-$$ E_{GC} = \sum_{k=1}^{cycles} \left( \beta \cdot R_{alloc} \cdot \mu_k \right) $$
+### ECO008: Missing CancellationToken
+**Anti-Pattern:**
+```csharp
+// Continues running even if parent is cancelled
+while (true) {
+    await Task.Delay(1000);
+}
+```
+**Eco-Friendly:**
+```csharp
+while (!cancellationToken.IsCancellationRequested) {
+    await Task.Delay(1000, cancellationToken);
+}
+```
 
-Where $\beta$ is the memory traversal energy constant and $\mu_k$ is the GC pause duration. Switching to `StringBuilder` near-zeroes $R_{alloc}$, flattening the energy gradient.
+### ECO009: Class Destructor Usage
+**Anti-Pattern:**
+```csharp
+~MyClass() {
+    // Delays GC cleanup
+}
+```
+**Eco-Friendly:**
+```csharp
+public class MyClass : IDisposable {
+    public void Dispose() {
+        // Deterministic cleanup
+        GC.SuppressFinalize(this);
+    }
+}
+```
 
-### Socket Exhaustion Grid Penalty ($S_{leak}$)
+### ECO010: LOH Exhaustion Risk
+**Anti-Pattern:**
+```csharp
+// Stresses LOH and causes Full Gen 2 GC
+var buffer = new byte[10000]; 
+```
+**Eco-Friendly:**
+```csharp
+var buffer = ArrayPool<byte>.Shared.Rent(10000);
+try {
+    // Process data
+} finally {
+    ArrayPool<byte>.Shared.Return(buffer);
+}
+```
 
-When `new HttpClient()` is instantiated directly in loops (Rule **ECO005**), it bypasses OS socket reuse, trapping thousands of TCP ports in `TIME_WAIT`. The infrastructure drain ($S_{leak}$) is modeled as:
+## Installation & Usage Guide
 
-$$ S_{leak} = \lim_{req \to \infty} \sum (Mem_{socket} \times t_{wait} \times req) $$
+### System Requirements
+- **.NET SDK**: 6.0 or higher.
 
-This rapidly degrades host density, forcing cloud orchestrators to spin up redundant VM instances to handle traffic, directly driving up datacenter cooling and power costs.
-
----
-
-## 📋 Comprehensive Carbon Leaks Rules Catalog
-
-EcoLint ships with a finely-tuned native engine comprising six core rules.
-
-| Rule ID | Severity | Technical Anti-Pattern | Underlying Carbon Inefficiency | Green Architecture Mitigation |
-| :--- | :--- | :--- | :--- | :--- |
-| **ECO001** | High | Nested Loops over large datasets. | Exponential CPU core cycling ($O(N^2)$); sustained thermal output. | Optimize algorithms to linear time $O(N)$ using HashSets or Dictionaries. |
-| **ECO002** | Medium | Dynamic String Concatenation (`+` or `+=`) inside loops. | Triggers aggressive Gen 0/1 GC sweeps; causes memory-induced energy spikes. | Switch to `StringBuilder` for loop-based string manipulations. |
-| **ECO003** | High | Sync-over-Async via blocking calls (`.Result`, `.Wait()`). | Thread starvation; forces CPU cores to hang synchronously, idling while consuming power. | Refactor to use proper asynchronous `await` syntax to preserve thread pools. |
-| **ECO004** | Medium | LINQ `.Count()` used purely for collection existence verification. | Forces full enumeration of collections, wasting CPU cycles on unnecessary counts. | Use `.Any()` which short-circuits upon finding the first element, saving cycles. |
-| **ECO005** | High | Direct `new HttpClient()` instantiations inside loops or short-lived scopes. | Causes Socket Exhaustion (`TIME_WAIT` states); forces cloud orchestrators to scale up nodes. | Use `IHttpClientFactory` or a singleton `HttpClient` to multiplex OS sockets. |
-| **ECO006** | Medium | Standard `foreach` over heavy collections where slices are sufficient. | Heap allocations overhead in high-frequency iteration blocks. | Utilize `Span<T>` / `ReadOnlySpan<T>` to achieve zero-allocation memory states. |
-
----
-
-## ⚙️ Cluster Filtration & System Architecture
-
-EcoLint utilizes a high-performance recursive AST-like execution model orchestrated by `AnalyzeProject` within `LintEngine.cs`. 
-
-### Zero Internal False Positives
-
-To ensure analytical integrity, EcoLint employs a deterministic cluster filtration system. Before a C# file is processed, its absolute path is split into sub-string tokens using `Path.DirectorySeparatorChar` (ensuring cross-platform parity across Windows, macOS, and Linux). 
-
-The engine checks these tokens for absolute matches against structural directories. If a file resides inside `rules`, `engine`, `bin`, or `obj`, it is immediately bypassed (`continue`). This guarantees that EcoLint's internal regex definitions and engine logic are immune to self-flagging, making it entirely safe to run at the root of its own repository.
-
----
-
-## 🚀 Installation & Full CLI Compendium
-
-EcoLint requires the .NET SDK. It operates entirely as a standalone console pipeline.
-
-### Build the Engine
-To compile the engine with zero warnings and native optimization:
+### CLI Commands
+EcoLint acts as a fast command-line static analyzer.
 ```bash
-dotnet build --no-restore
+# Build the tool
+dotnet build
+
+# Run EcoLint against a target project
+dotnet run -- "path/to/target/project"
 ```
 
-### Run the Analyzer
-To execute EcoLint and pipe target folders safely, use the double-dash argument separator:
-```bash
-dotnet run -- "C:\Users\User\Desktop\TargetProject"
+### Interpreting Outputs
+EcoLint produces two standard report formats:
+- **JSON Report**: Ideal for automated CI/CD pipelines. It cleanly lists file paths, rule IDs, and line numbers of any carbon leaks.
+- **HTML Report**: Provides an interactive, graphical sustainability dashboard. Developers can use this to visually locate architectural flaws and implement eco-friendly mitigations.
+
+## CI/CD Integration
+
+Use EcoLint as a **Quality Gate** in your automated pipelines to prevent carbon-heavy logic from reaching production. Here is an example configuration for GitHub Actions:
+
+```yaml
+name: Green Computing Quality Gate
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  ecolint-check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+        
+    - name: Run EcoLint Analysis
+      run: |
+        dotnet run --project path/to/EcoLint/EcoLint.csproj -- "path/to/your/target/project"
+        
+    # Example: Fail the build if HTML report shows Critical Carbon Leaks
 ```
-*If no path is provided, EcoLint will scan its current execution directory.*
+
+## Technical Architecture: Under the Hood
+
+- **`LintEngine.cs`**: The core analyzer. It orchestrates static analysis by dynamically loading all `IEcoRule` implementations, parsing target `.cs` files, and checking for carbon leaks using efficient regex-based structural evaluation without full Roslyn compilation overhead.
+- **`HtmlReportGenerator.cs`**: Translates the raw lists of `LintIssue` items into a dynamic, stylized HTML report. It helps bridge the gap between abstract code anti-patterns and actionable sustainability metrics.
+
+## Community & Links
+
+- 📦 **NuGet Package**: [EcoLint on NuGet](https://www.nuget.org/packages/EcoLint/)
+- 💬 **Discord Support**: [Join our Discord Server](https://discord.gg/RjvgeQVSGY)
 
 ---
-
-## 📊 Production JSON Report Schema
-
-Upon execution, EcoLint aggregates findings and serializes them into a pristine JSON artifact (`ecolint-report.json`) at the execution root, engineered for CI/CD ingestion and telemetry dashboards.
-
-### Valid JSON Sample Block
-
-```json
-[
-  {
-    "filePath": "C:\\Users\\User\\Desktop\\TargetProject\\Services\\DataAggregator.cs",
-    "ruleId": "ECO001",
-    "message": "Nested loop detected.",
-    "suggestion": "Optimize the algorithm to linear time O(N) using HashSets or Dictionaries to reduce prolonged CPU TDP load.",
-    "lineNumber": 142,
-    "severity": "High"
-  },
-  {
-    "filePath": "C:\\Users\\User\\Desktop\\TargetProject\\Clients\\ApiClient.cs",
-    "ruleId": "ECO005",
-    "message": "Direct HttpClient instantiation detected (Risk of socket exhaustion).",
-    "suggestion": "Avoid creating 'new HttpClient()' instances directly inside loops or within 'using' blocks. This practice leads to socket exhaustion as sockets remain in TIME_WAIT status. Use 'IHttpClientFactory' or a singleton HttpClient instance to preserve server resources.",
-    "lineNumber": 27,
-    "severity": "High"
-  }
-]
-```
-*(Note: System-level properties like `ScanTimestamp` or `TotalIssuesFound` can be integrated into a wrapper object in future telemetry updates).*
-
----
-
-## 🌱 Ecosystem & Eco-Studios Footer
-
-<div align="center">
-<b>EcoLint</b> is proudly maintained by <b>DotNet Studios</b>. <br>
-<i>Preserving the power grid, one optimized thread at a time.</i>
-</div>
-
-### Contributing
-We welcome green engineers! If you want to contribute new AST parsing rules for detecting carbon leaks, please submit a PR targeting the `Rules/` directory ensuring it implements `IEcoRule`.
-
-### License
-This project is licensed under the **MIT License**. See the `LICENSE` file for details.
+*EcoLint: Built for the future. Code responsibly.*

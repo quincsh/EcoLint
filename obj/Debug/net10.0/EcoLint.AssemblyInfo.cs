@@ -12,9 +12,12 @@ using System.Reflection;
 
 [assembly: System.Reflection.AssemblyCompanyAttribute("DotNet Studios")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
-[assembly: System.Reflection.AssemblyDescriptionAttribute("Green Software static analysis tool to detect carbon leaks in .NET code.")]
+[assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright © 2026 DotNet Studios")]
+[assembly: System.Reflection.AssemblyDescriptionAttribute(("EcoLint is a static code analysis tool designed to detect \"Carbon Leaks\"—architec" +
+    "tural anti-patterns in C# that cause unnecessary CPU, memory, and energy waste. " +
+    "Empower your CI/CD pipeline with sustainable software practices."))]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0-beta")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d964e9835a939d76142fb55b256cf3d57662367b")]
 [assembly: System.Reflection.AssemblyProductAttribute("EcoLint")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EcoLint")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

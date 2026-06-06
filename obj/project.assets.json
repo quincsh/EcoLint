@@ -11,13 +11,13 @@
     "C:\\Users\\abdul\\.nuget\\packages\\": {}
   },
   "project": {
-    "version": "1.0.0-beta",
+    "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\EcoLint.csproj",
+      "projectUniqueName": "C:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\EcoLint.csproj",
       "projectName": "EcoLint",
-      "projectPath": "c:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\EcoLint.csproj",
+      "projectPath": "C:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\EcoLint.csproj",
       "packagesPath": "C:\\Users\\abdul\\.nuget\\packages\\",
-      "outputPath": "c:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\obj\\",
+      "outputPath": "C:\\Users\\abdul\\OneDrive\\Masaüstü\\EcoLint\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\abdul\\AppData\\Roaming\\NuGet\\NuGet.Config",
